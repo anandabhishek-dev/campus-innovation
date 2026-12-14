@@ -1,0 +1,8 @@
+.title { font-size: clamp(36px, 6vw, 64px); letter-spacing: -.05em; line-height: 1.1; margin: 0 0 16px; font-weight: 550; }
+.description { color: var(--campus-muted); max-width: 700px; line-height: 1.7; margin: 0 0 32px; }
+.card { border: 1px solid var(--campus-border); background: var(--campus-surface); border-radius: var(--campus-radius); padding: clamp(18px, 4vw, 28px); margin: 0 0 18px; }
+.card h2 { font-size: 20px; margin: 0 0 12px; }
+.card p { line-height: 1.6; color: var(--campus-muted); margin: 10px 0; overflow-wrap: anywhere; }
+.button { display: inline-flex; padding: 12px 16px; border-radius: 9px; color: #171522; font-weight: 600; background: var(--campus-accent); margin-top: 12px; }
+.button:hover { background: #dedbff; }
+.meta { font-size: 13px; color: var(--campus-muted); }

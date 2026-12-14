@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CAMPUS Innovation — Academic Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="model.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span aria-hidden="true" class="mark">◉</span> CAMPUS <span class="brand-divider">/</span> INNOVATION</div>
+    <button id="reset" class="subtle" type="button">Reset demo</button>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <p class="kicker">Academic Lab</p>
+        <h1 id="title">Your academic day.</h1>
+        <p class="muted">An independent prototype with fictional data. Changes reset on reload.</p>
+      </div>
+      <div class="selector">
+        <label for="weekday">Schedule day</label>
+        <select id="weekday"></select>
+      </div>
+    </section>
+    <div class="layout">
+      <section class="panel schedule" aria-labelledby="schedule-title">
+        <div class="panel-heading"><h2 id="schedule-title">Schedule</h2><span class="muted" id="class-count" aria-live="polite"></span></div>
+        <ul id="classes" class="items"></ul>
+        <p id="empty" class="empty" hidden>No classes in the sample schedule for this day.</p>
+      </section>
+      <section class="panel" aria-labelledby="task-title">
+        <div class="panel-heading"><h2 id="task-title">Study tasks</h2><span class="muted" id="task-count" aria-live="polite"></span></div>
+        <progress id="task-progress" value="0" max="100" aria-label="Study task completion"></progress>
+        <ul id="tasks" class="items"></ul>
+      </section>
+      <section class="panel attendance" aria-labelledby="attendance-title">
+        <div class="panel-heading"><h2 id="attendance-title">Attendance snapshot</h2><span class="muted">Mock self-reported data</span></div>
+        <ul id="attendance" class="items attendance-grid"></ul>
+      </section>
+    </div>
+    <p id="reset-status" role="status" class="sr-only"></p>
+  </main>
+</body>
+</html>

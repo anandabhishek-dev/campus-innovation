@@ -1,0 +1,19 @@
+:root {
+  color-scheme: dark;
+  --campus-bg: #08090c;
+  --campus-surface: #13141b;
+  --campus-border: #353645;
+  --campus-text: #eeeef5;
+  --campus-muted: #a4a5b7;
+  --campus-accent: #b9baff;
+  --campus-radius: 14px;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { margin: 0; background: var(--campus-bg); color: var(--campus-text); font-family: Arial, Helvetica, sans-serif; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--campus-accent); outline-offset: 4px;
+}
+button { cursor: pointer; }
