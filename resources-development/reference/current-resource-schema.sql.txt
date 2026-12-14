@@ -1,0 +1,90 @@
+create table public.campus_resources (
+  id uuid primary key default gen_random_uuid(),
+
+  owner_id uuid not null default auth.uid()
+    references auth.users(id) on delete cascade,
+
+  title text not null
+    check (char_length(btrim(title)) between 1 and 120),
+
+  subject text not null
+    check (char_length(btrim(subject)) between 1 and 80),
+
+  kind text not null
+    check (kind in ('Notes','PYQ','Practice','Reference','Video')),
+
+  url text not null
+    check (
+      char_length(url) <= 2048
+      and url ~ '^https://[^[:space:]]+$'
+    ),
+
+  description text not null default ''
+    check (char_length(description) <= 500),
+
+  share_permission boolean not null
+    check (share_permission),
+
+  status text not null default 'pending'
+    check (status in ('pending','published','rejected')),
+
+  created_at timestamptz not null default now()
+);
+
+create index campus_resources_status_date
+on public.campus_resources(status, created_at desc);
+
+create index campus_resources_owner
+on public.campus_resources(owner_id);
+
+alter table public.campus_resources
+enable row level security;
+
+revoke all on public.campus_resources
+from public, anon, authenticated;
+
+grant select (
+  id,title,subject,kind,url,description,status,created_at
+)
+on public.campus_resources to authenticated;
+
+grant insert (
+  title,subject,kind,url,description,share_permission
+)
+on public.campus_resources to authenticated;
+
+grant delete
+on public.campus_resources to authenticated;
+
+grant select, update (status)
+on public.campus_resources to service_role;
+
+create policy "Read published or own resources"
+on public.campus_resources
+for select to authenticated
+using (
+  (select public.is_campus_member())
+  and (
+    status = 'published'
+    or owner_id = (select auth.uid())
+  )
+);
+
+create policy "Submit pending resource"
+on public.campus_resources
+for insert to authenticated
+with check (
+  (select public.is_campus_member())
+  and owner_id = (select auth.uid())
+  and status = 'pending'
+);
+
+create policy "Withdraw own pending resource"
+on public.campus_resources
+for delete to authenticated
+using (
+  (select public.is_campus_member())
+  and owner_id = (select auth.uid())
+  and status = 'pending'
+);
+

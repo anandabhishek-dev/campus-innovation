@@ -1,0 +1,3 @@
+# AI coding context — CAMPUS Resources
+
+If using an AI coding assistant, provide START-RESOURCES.md, resources-development/README.md, the local source and reference files. Ask it to improve the mock Resources module without modifying unrelated modules. Stack: Next.js App Router, React, TypeScript, CSS Modules. The production style is dark, lavender accents and starfield. Preserve simple navigation and mobile responsiveness. Use the existing data contract; do not fabricate official academic information or introduce production credentials. Keep security-sensitive operations server-side in proposed production integration; no live services in this workspace. Ask for a tested build and concise change/integration notes.

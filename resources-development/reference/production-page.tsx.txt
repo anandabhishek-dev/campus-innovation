@@ -1,0 +1,373 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import Starfield from "../../components/starfield";
+import { plannerSession } from "../planner/session";
+import s from "./resources.module.css";
+
+const kinds = [
+  "Notes", "PYQ", "Practice", "Reference", "Video"
+];
+
+const columns =
+  "id,title,subject,kind,url,description,status,created_at";
+
+const get = (f: FormData, k: string) =>
+  String(f.get(k) ?? "").trim();
+
+const finish = (result: string): never =>
+  redirect("/academics/resources?result=" + result);
+
+function safeURL(raw: string) {
+  try {
+    const u = new URL(raw);
+
+    return u.protocol === "https:" &&
+      !u.username && !u.password
+      ? u.href
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+async function submit(f: FormData) {
+  "use server";
+
+  const { db } = await plannerSession();
+
+  const title = get(f, "title");
+  const subject = get(f, "subject");
+  const kind = get(f, "kind");
+  const description = get(f, "description");
+  const url = safeURL(get(f, "url"));
+
+  if (
+    !title || title.length > 120 ||
+    !subject || subject.length > 80 ||
+    !kinds.includes(kind) ||
+    !url || url.length > 2048 ||
+    description.length > 500 ||
+    get(f, "permission") !== "on"
+  ) finish("invalid");
+
+  const { error } = await db
+    .from("campus_resources")
+    .insert({
+      title,
+      subject,
+      kind,
+      url,
+      description,
+      share_permission: true
+    });
+
+  if (error) finish("failed");
+
+  revalidatePath("/academics/resources");
+  finish("submitted");
+}
+
+async function withdraw(f: FormData) {
+  "use server";
+
+  const { db } = await plannerSession();
+
+  const { error } = await db
+    .from("campus_resources")
+    .delete()
+    .eq("id", get(f, "id"))
+    .eq("status", "pending")
+    .select("id")
+    .single();
+
+  if (error) finish("failed");
+
+  revalidatePath("/academics/resources");
+  finish("withdrawn");
+}
+
+export default async function Resources({
+  searchParams
+}: {
+  searchParams: Promise<{
+    q?: string;
+    kind?: string;
+    page?: string;
+    result?: string;
+  }>;
+}) {
+  const { db } = await plannerSession();
+
+  const params = await searchParams;
+
+  const q = typeof params.q === "string"
+    ? params.q.trim().slice(0, 80)
+    : "";
+
+  const kind = kinds.includes(params.kind ?? "")
+    ? params.kind!
+    : "";
+
+  const page = Math.min(
+    10000,
+    Math.max(1, Math.floor(Number(params.page) || 1))
+  );
+
+  let query = db
+    .from("campus_resources")
+    .select(columns)
+    .eq("status", "published")
+    .order("created_at", { ascending: false })
+    .order("id");
+
+  if (kind) query = query.eq("kind", kind);
+
+  if (q) {
+    query = query.ilike(
+      "subject",
+      "%" + q.replace(/[\\%_]/g, "\\$&") + "%"
+    );
+  }
+
+  const [list, mine] = await Promise.all([
+    query.range((page - 1) * 24, page * 24),
+
+    db.from("campus_resources")
+      .select(columns)
+      .in("status", ["pending", "rejected"])
+      .order("created_at", { ascending: false })
+      .limit(50)
+  ]);
+
+  if (list.error || mine.error) {
+    throw Error("Unable to load resources.");
+  }
+
+  const rows = list.data.slice(0, 24);
+
+  const pageLink = (n: number) =>
+    "?" + new URLSearchParams({
+      q,
+      kind,
+      page: String(n)
+    }).toString();
+
+  const messages: Record<string, string> = {
+    submitted: "Submitted for review.",
+    withdrawn: "Submission withdrawn.",
+    invalid: "Please check the fields and your HTTPS link.",
+    failed: "Could not save. Please try again."
+  };
+
+  return (
+    <main className={s.page}>
+      <Starfield />
+
+      <header className={s.top}>
+        <Link href="/">◉ campus.</Link>
+        <Link href="/academics">Academics ↗</Link>
+      </header>
+
+      <div className={s.wrap}>
+        <p className={s.muted}>
+          NIT Delhi / Academics
+        </p>
+
+        <h1>Resource library.</h1>
+
+        <p className={s.muted}>
+          Find notes, past papers and learning
+          material shared by your campus.
+        </p>
+
+        {params.result &&
+          Object.hasOwn(messages, params.result) && (
+            <p role="status" className={s.notice}>
+              {messages[params.result]}
+            </p>
+          )}
+
+        <div className={s.layout}>
+          <section>
+            <form className={s.filters}>
+              <input
+                name="q"
+                defaultValue={q}
+                placeholder="Search by subject or course code"
+                aria-label="Subject"
+              />
+
+              <select
+                name="kind"
+                defaultValue={kind}
+                aria-label="Resource type"
+              >
+                <option value="">All types</option>
+
+                {kinds.map(k => (
+                  <option key={k}>{k}</option>
+                ))}
+              </select>
+
+              <button>Search</button>
+            </form>
+
+            <div className={s.list}>
+              {!rows.length && (
+                <p className={s.empty}>
+                  No matching resources yet.
+                  Be the first to contribute.
+                </p>
+              )}
+
+              {rows.map(r => (
+                <article key={r.id} className={s.card}>
+                  <p className={s.label}>
+                    {r.kind} · {r.subject}
+                  </p>
+
+                  <h2>{r.title}</h2>
+                  <p>{r.description}</p>
+
+                  {safeURL(r.url) && (
+                    <a
+                      href={safeURL(r.url)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open resource ↗
+                    </a>
+                  )}
+                </article>
+              ))}
+            </div>
+
+            <nav className={s.pagination}>
+              {page > 1 && (
+                <Link href={pageLink(page - 1)}>
+                  ← Previous
+                </Link>
+              )}
+
+              {list.data.length > 24 && (
+                <Link href={pageLink(page + 1)}>
+                  Next →
+                </Link>
+              )}
+            </nav>
+          </section>
+
+          <aside>
+            <article className={s.card}>
+              <h2>Share a resource</h2>
+
+              <p>
+                Submit a link you own or are allowed
+                to share. Review is required before
+                publication.
+              </p>
+
+              <form action={submit} className={s.form}>
+                <label>
+                  Title
+                  <input
+                    name="title"
+                    required
+                    maxLength={120}
+                  />
+                </label>
+
+                <label>
+                  Subject / code
+                  <input
+                    name="subject"
+                    required
+                    maxLength={80}
+                    placeholder="e.g. CSBB 102"
+                  />
+                </label>
+
+                <label>
+                  Type
+                  <select name="kind">
+                    {kinds.map(k => (
+                      <option key={k}>{k}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  HTTPS link
+                  <input
+                    name="url"
+                    type="url"
+                    required
+                    maxLength={2048}
+                    placeholder="https://..."
+                  />
+                </label>
+
+                <label>
+                  Description
+                  <textarea
+                    name="description"
+                    maxLength={500}
+                    rows={3}
+                  />
+                </label>
+
+                <label className={s.check}>
+                  <input
+                    type="checkbox"
+                    name="permission"
+                    required
+                  />
+                  I have permission to share this material.
+                </label>
+
+                <button>Submit for review</button>
+              </form>
+            </article>
+
+            <article className={s.card}>
+              <h2>My review status</h2>
+
+              {!mine.data.length && (
+                <p>No pending or rejected submissions.</p>
+              )}
+
+              {mine.data.map(r => (
+                <div key={r.id} className={s.submission}>
+                  <strong>{r.title}</strong>
+
+                  <p>
+                    {r.status === "pending"
+                      ? "Awaiting review"
+                      : "Not approved"}
+                  </p>
+
+                  {r.status === "pending" && (
+                    <form action={withdraw}>
+                      <input
+                        type="hidden"
+                        name="id"
+                        value={r.id}
+                      />
+                      <button>Withdraw</button>
+                    </form>
+                  )}
+                </div>
+              ))}
+            </article>
+          </aside>
+        </div>
+
+        <footer className={s.muted}>
+          Community-contributed links ·
+          Open external links with care.
+        </footer>
+      </div>
+    </main>
+  );
+}

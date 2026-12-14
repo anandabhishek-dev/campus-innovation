@@ -1,0 +1,68 @@
+.starfield {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+
+  mask-image: radial-gradient(
+    ellipse at center,
+    #0005 0%,
+    #000 65%
+  );
+}
+
+.layer {
+  position: absolute;
+  inset: -30px;
+  transform: translate3d(
+    var(--x, 0px),
+    var(--y, 0px),
+    0
+  );
+
+  transition: transform 800ms ease-out;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #e0e5ff;
+  opacity: var(--brightness);
+}
+
+.twinkle {
+  box-shadow: 0 0 5px #aebaff80;
+
+  animation: twinkle
+    var(--duration)
+    ease-in-out
+    var(--delay)
+    infinite alternate;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: calc(var(--brightness) * 0.35);
+  }
+
+  to {
+    opacity: var(--brightness);
+  }
+}
+
+@media (max-width: 600px) {
+  .star:nth-child(n + 73) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle {
+    animation: none;
+  }
+
+  .layer {
+    transition: none;
+  }
+}
