@@ -1,0 +1,327 @@
+.dashboard {
+  --text: #eeeef5;
+  --muted: #9798a8;
+  --accent: #b9baff;
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  background:
+    radial-gradient(
+      ellipse at 50% 32%,
+      #101421 0%,
+
+      transparent 48%
+    ),
+    #08090c;
+}
+
+.header {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 26px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -1.5px;
+}
+
+.brandMark {
+  font-size: 23px;
+  color: var(--accent);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: var(--muted);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: #1c1d26;
+  border: 1px solid #353645;
+  border-radius: 50%;
+  color: var(--text);
+}
+
+.center {
+  flex: 1;
+  width: 100%;
+  max-width: 900px;
+  margin: auto;
+  padding: 20px 24px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.orbit {
+  width: 240px;
+  height: 200px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: 22px;
+}
+
+.sphere {
+  position: absolute;
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  border: 1px solid #65698e;
+  background: radial-gradient(
+    circle at 35% 25%,
+    #22263b,
+    #0c0e16 60%
+  );
+  box-shadow:
+    0 0 45px #686ac328,
+    inset 0 0 25px #9294ff12;
+}
+
+.ringOne,
+.ringTwo {
+  position: absolute;
+  width: 215px;
+  height: 65px;
+  border-radius: 50%;
+  border: 1px solid #b9baff65;
+}
+
+.ringOne {
+  transform: rotate(-30deg);
+}
+
+.ringTwo {
+  transform: rotate(30deg);
+  border-color: #b9baff35;
+}
+
+.core {
+  width: 8px;
+  height: 8px;
+  background: #e6e7ff;
+  border-radius: 50%;
+  box-shadow: 0 0 25px #a3a5ff;
+  z-index: 2;
+  animation: pulse 4s ease-in-out infinite;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  color: var(--muted);
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.center h1 {
+  margin: 22px 0 12px;
+  font-size: clamp(36px, 6vw, 66px);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+}
+
+.greeting {
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.search {
+  width: 100%;
+  max-width: 580px;
+  margin: 36px auto;
+  padding: 12px 14px 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #14151d;
+  border: 1px solid #343544;
+  border-radius: 18px;
+  color: var(--muted);
+  transition: border-color 200ms;
+}
+
+.search:focus-within {
+  border-color: #a7a9f3;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: var(--text);
+  outline: none;
+  border: none;
+  font-size: 15px;
+  padding: 8px 0;
+}
+
+.search button {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: #30323f;
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.search button:hover {
+  background: #44465a;
+}
+
+.shortcuts {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.shortcuts a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.shortcutIcon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+  border-radius: 19px;
+  background: #171820;
+  border: 1px solid #2b2c37;
+  color: #c5c5df;
+  transition:
+    background 200ms,
+    border-color 200ms,
+    transform 200ms;
+}
+
+.shortcuts a:hover .shortcutIcon {
+  transform: translateY(-4px);
+  background: #242533;
+  border-color: #77799f;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 24px 40px;
+  color: #828390;
+  font-size: 12px;
+}
+
+.footer button {
+  cursor: pointer;
+}
+
+.dashboard a:focus-visible,
+.dashboard button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+@media (max-width: 600px) {
+  .header {
+    padding: 20px;
+  }
+
+  .center {
+    padding: 24px 18px 45px;
+  }
+
+  .shortcuts {
+    gap: 6px;
+  }
+
+  .shortcutIcon {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+  }
+
+  .footer {
+    padding: 20px;
+  }
+
+  .footerMessage {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .core {
+    animation: none;
+  }
+
+  .shortcutIcon {
+    transition: none;
+  }
+}

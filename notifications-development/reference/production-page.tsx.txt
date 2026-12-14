@@ -1,0 +1,121 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { formsDb } from "@/lib/forms/server";
+import { statusLabel, type Status } from "@/lib/forms/model";
+
+export default async function Notifications() {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (
+    !user ||
+    !user.email_confirmed_at ||
+    !/^[^@\s]+@nitdelhi\.ac\.in$/i.test(user.email ?? "") ||
+    user.app_metadata.provider !== "google"
+  ) {
+    redirect("/");
+  }
+
+  const { data: allowed, error: membershipError } =
+    await supabase.rpc("is_campus_member");
+
+  if (membershipError || !allowed) redirect("/");
+  const { data: incoming, error: incomingError } = await supabase
+    .from("connections")
+    .select("id")
+    .eq("recipient_id", user.id)
+    .eq("status", "pending");
+
+  const { data: outgoing, error: outgoingError } = await supabase
+    .from("connections")
+    .select("id, status")
+    .eq("requester_id", user.id)
+    .in("status", ["accepted", "declined"]);
+
+  if (incomingError || outgoingError) {
+    throw new Error("Unable to load notifications.");
+  }
+
+  let recruitmentUpdates: { id: string; status: Status; public_message: string; saarthi_forms: { slug: string; title: string } }[] = [];
+  try {
+    const { data, error } = await formsDb()
+      .from("saarthi_applications")
+      .select("id,status,public_message,saarthi_forms!inner(slug,title)")
+      .eq("applicant_id", user.id)
+      .in("status", ["screening", "shortlisted", "assessment", "interview", "selected", "not_selected"])
+      .order("updated_at", { ascending: false })
+      .limit(20);
+    if (!error && data) recruitmentUpdates = data as unknown as typeof recruitmentUpdates;
+  } catch {
+    // Keep connection notifications available if Forms is not configured yet.
+  }
+
+  return (
+    <main
+      style={{
+        maxWidth: "800px",
+        margin: "auto",
+        padding: "40px 24px",
+        width: "100%",
+      }}
+    >
+      <Link href="/">← Campus home</Link>
+
+      <h1 style={{ fontSize: "42px", marginTop: "40px" }}>
+        Notifications
+      </h1>
+
+      <p style={{ color: "#a1a1aa", marginBottom: "30px" }}>
+        Stay updated with your campus.
+      </p>
+
+      {incoming?.map((request) => (
+        <section key={request.id} style={card}>
+          <h2>New connection request</h2>
+          <p>Someone wants to connect with you.</p>
+          <Link href="/connections">View request →</Link>
+        </section>
+      ))}
+
+      {outgoing?.map((request) => (
+        <section key={request.id} style={card}>
+          <h2>
+            Connection request {request.status}
+          </h2>
+          <Link href="/connections">View connections →</Link>
+        </section>
+      ))}
+
+      {recruitmentUpdates.map((update) => (
+        <section key={update.id} style={card}>
+          <h2>{update.saarthi_forms.title}: {statusLabel(update.status)}</h2>
+          {update.public_message && <p>{update.public_message}</p>}
+          <Link href={`/forms/${update.saarthi_forms.slug}`}>Track application →</Link>
+        </section>
+      ))}
+
+      {!incoming?.length && !outgoing?.length && !recruitmentUpdates.length && (
+        <section style={card}>
+          <h2>You're all caught up!</h2>
+          <p style={{ color: "#a1a1aa" }}>
+            Your campus updates will appear here.
+          </p>
+        </section>
+      )}
+    </main>
+  );
+}
+
+const card = {
+  background: "#18181b",
+  border: "1px solid #27272a",
+  borderRadius: "16px",
+  padding: "24px",
+  marginBottom: "16px",
+  display: "grid",
+  gap: "12px",
+};

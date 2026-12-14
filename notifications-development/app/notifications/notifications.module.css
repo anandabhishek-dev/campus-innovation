@@ -1,0 +1,9 @@
+.wrap { max-width: 800px; margin: 48px auto; }
+.wrap h1 { font-weight: 500; font-size: clamp(36px, 6vw, 52px); letter-spacing: -.045em; margin: 0 0 12px; }
+.muted { color: var(--campus-muted); margin-bottom: 30px; }
+.list { display: grid; gap: 16px; }
+.card { background: #18181b; border: 1px solid #353645; border-radius: 16px; padding: 24px; display: grid; gap: 12px; overflow-wrap: anywhere; }
+.card h2 { font-weight: 500; font-size: 20px; margin: 0; }
+.card p { color: var(--campus-muted); line-height: 1.6; margin: 0; }
+.card a { color: var(--campus-accent); justify-self: start; }
+@media(max-width: 600px) { .wrap { margin: 28px auto; } .card { padding: 18px; } }
