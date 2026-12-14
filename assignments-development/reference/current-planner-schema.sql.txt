@@ -1,0 +1,46 @@
+create table public.campus_planner_entries (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null check (char_length(btrim(title)) between 1 and 120),
+  kind text not null check (kind in ('class','routine','task')),
+  weekday integer check (weekday between 1 and 7),
+  task_date date,
+  starts time not null,
+  ends time not null,
+  completed boolean not null default false,
+
+  check (ends > starts),
+
+  check (
+    (kind = 'task' and task_date is not null and weekday is null)
+    or
+    (kind in ('class','routine') and weekday is not null
+      and task_date is null and not completed)
+  )
+);
+
+create index campus_planner_owner
+on public.campus_planner_entries(user_id);
+
+alter table public.campus_planner_entries
+enable row level security;
+
+revoke all on public.campus_planner_entries
+from public, anon, authenticated;
+
+grant select, insert, update, delete
+on public.campus_planner_entries
+to authenticated;
+
+create policy "Private planner"
+on public.campus_planner_entries
+for all to authenticated
+using (
+  user_id = (select auth.uid())
+  and (select public.is_campus_member())
+)
+with check (
+  user_id = (select auth.uid())
+  and (select public.is_campus_member())
+);
+
